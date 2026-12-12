@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Mission Temps – Présent, Futur, Conditionnel</title>
+<meta name="claude:search" content="Application de révision de conjugaison pour la 5e : présent, futur simple et présent du conditionnel. Fiches expliquées avec lecture à voix haute, six jeux corrigés et un boss final avec diplôme. Ressemble à un jeu éducatif gamifié avec XP et étoiles sur fond bleu nuit.">
+<style>@supports(padding:env(safe-area-inset-top)){.top{padding-top:max(10px,env(safe-area-inset-top))}}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0f1733; --card:#1b2550; --card2:#24306a; --txt:#f4f6ff; --mute:#b9c2ee;
+  --pres:#3fa9ff; --imp:#b0a28c; --fut:#34d27a; --cond:#ff9f3f; --bad:#ff5a6a; --gold:#ffd447;
+  --fs:19px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:'Lexend',Verdana,Arial,sans-serif;font-size:var(--fs);line-height:1.6;letter-spacing:.02em;word-spacing:.08em}
+body{background:radial-gradient(circle at 20% 0%,#2a3a8a 0%,transparent 45%),radial-gradient(circle at 100% 100%,#4a2a6a 0%,transparent 40%),var(--bg);min-height:100vh}
+button{font-family:inherit;font-size:1em;cursor:pointer}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:10px 12px;background:rgba(15,23,51,.92);backdrop-filter:blur(6px);border-bottom:1px solid #2c3870}
+.top .home{background:none;border:none;color:var(--txt);font-size:1.3em;padding:2px 6px}
+.top .title{flex:1;font-weight:800;font-size:.9em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xp{font-weight:800;color:var(--gold);font-size:.85em;white-space:nowrap}
+.sz{background:var(--card2);color:var(--txt);border:none;border-radius:10px;padding:4px 10px;font-weight:800;font-size:.8em}
+main{max-width:760px;margin:0 auto;padding:16px 14px 90px}
+h1{font-size:1.5em;line-height:1.25;margin:.3em 0}
+h2{font-size:1.2em;margin:1em 0 .4em}
+.hero{text-align:center;padding:10px 0 4px}
+.hero .big{font-size:3em}
+.sub{color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.tile{background:var(--card);border:2px solid #2f3b7a;border-radius:18px;padding:14px;text-align:left;color:var(--txt);transition:transform .1s}
+.tile:active{transform:scale(.97)}
+.tile .e{font-size:1.8em}
+.tile b{display:block;margin:4px 0 2px}
+.tile small{color:var(--mute);font-size:.78em;line-height:1.4;display:block}
+.tile .st{color:var(--gold);font-size:.9em;margin-top:6px}
+.tile.boss{grid-column:1/-1;background:linear-gradient(135deg,#5a1630,#2a1450);border-color:#ff5a6a;text-align:center}
+.bar{height:12px;background:#0c1229;border-radius:10px;overflow:hidden}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--fut),var(--gold));width:0;transition:width .4s}
+.card{background:var(--card);border-radius:18px;padding:16px;margin:12px 0;border:2px solid #2f3b7a}
+.card h3{margin:0 0 6px;font-size:1.05em}
+.say{float:right;background:var(--card2);border:none;color:var(--txt);border-radius:50%;width:40px;height:40px;font-size:1.1em;margin-left:8px}
+.ex{background:#101a3e;border-radius:12px;padding:8px 12px;margin:8px 0}
+.astuce{background:#16402e;border-left:6px solid var(--fut);border-radius:12px;padding:10px 12px;margin:10px 0}
+.piege{background:#4a1f26;border-left:6px solid var(--bad);border-radius:12px;padding:10px 12px;margin:10px 0}
+.p{color:var(--pres);font-weight:800}.i{color:var(--imp);font-weight:800}.f{color:var(--fut);font-weight:800}.c{color:var(--cond);font-weight:800}
+.t{background:rgba(255,255,255,.12);border-radius:6px;padding:0 4px;font-weight:800}
+table.conj{width:100%;border-collapse:collapse;margin:8px 0;font-size:.92em}
+table.conj td,table.conj th{padding:5px 6px;border-bottom:1px solid #2f3b7a;text-align:left}
+table.conj th{color:var(--mute);font-weight:600}
+.reveal{background:var(--card2);border-radius:12px;padding:10px 12px;margin:8px 0;cursor:pointer}
+.reveal .ans{display:none;margin-top:6px;color:var(--gold)}
+.reveal.open .ans{display:block}
+.btn{display:inline-block;background:var(--pres);color:#04122a;border:none;border-radius:14px;padding:12px 20px;font-weight:800;margin:6px 4px}
+.btn.alt{background:var(--card2);color:var(--txt)}
+.btn.go{background:var(--fut)}
+.center{text-align:center}
+/* jeu */
+.hud{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;font-size:.85em;color:var(--mute)}
+.qbox{background:var(--card);border-radius:20px;padding:18px;border:2px solid #34408a}
+.tag{display:inline-block;border-radius:10px;padding:2px 10px;font-size:.75em;font-weight:800;color:#06122b;margin-bottom:8px}
+.q{font-size:1.15em;font-weight:600;margin:4px 0 14px}
+.opts{display:grid;gap:10px}
+.opt{background:var(--card2);color:var(--txt);border:3px solid transparent;border-radius:16px;padding:14px;text-align:left;font-weight:600}
+.opt.ok{border-color:var(--fut);background:#174a33}
+.opt.ko{border-color:var(--bad);background:#4f1f2a}
+.opt:disabled{cursor:default}
+.inp{width:100%;font-family:inherit;font-size:1.15em;padding:12px 14px;border-radius:14px;border:3px solid #3a4890;background:#0d1533;color:var(--txt);outline:none}
+.inp:focus{border-color:var(--pres)}
+.keys{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.keys button{background:var(--card2);color:var(--txt);border:none;border-radius:10px;min-width:44px;height:44px;font-weight:800}
+.fb{margin-top:14px;border-radius:16px;padding:12px 14px;display:none}
+.fb.ok{display:block;background:#174a33;border:2px solid var(--fut)}
+.fb.ko{display:block;background:#4f1f2a;border:2px solid var(--bad)}
+.fb.mid{display:block;background:#4a3d12;border:2px solid var(--gold)}
+.fb b.h{display:block;font-size:1.05em;margin-bottom:4px}
+.hearts{font-size:1.3em;letter-spacing:2px}
+.bosshp{height:16px;background:#2a0d18;border-radius:10px;overflow:hidden;margin:6px 0 10px;border:2px solid var(--bad)}
+.bosshp>i{display:block;height:100%;background:linear-gradient(90deg,#ff5a6a,#ff9f3f);transition:width .4s}
+.bossface{font-size:3.2em;text-align:center;transition:transform .2s}
+.shake{animation:sh .35s}
+@keyframes sh{0%,100%{transform:translateX(0)}25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.pop{animation:pp .4s}
+@keyframes pp{0%{transform:scale(1)}50%{transform:scale(1.08)}100%{transform:scale(1)}}
+.diplome{background:linear-gradient(135deg,#fff7d6,#ffe9a3);color:#3a2a00;border-radius:20px;padding:24px;text-align:center;border:6px double #c79a00}
+.diplome h1{color:#7a4a00}
+.legend{display:flex;flex-wrap:wrap;gap:8px;font-size:.8em;margin:8px 0}
+.legend span{padding:2px 10px;border-radius:10px;color:#06122b;font-weight:800}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="top">
+  <button class="home" onclick="go('home')" aria-label="Accueil">🏠</button>
+  <div class="title" id="ttl">Mission Temps</div>
+  <span class="xp" id="xp">⭐ 0 XP</span>
+  <button class="sz" onclick="fsz(-1)">A−</button><button class="sz" onclick="fsz(1)">A+</button>
+</div>
+<main id="app"></main>
+
+<script>
+/* ================== OUTILS ================== */
+const $=s=>document.querySelector(s);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let S={xp:0,stars:{},fiches:{},fs:19,boss:false};
+try{const s=JSON.parse(localStorage.getItem('missionTempsPaul')||'null');if(s)S=Object.assign(S,s)}catch(e){}
+function save(){try{localStorage.setItem('missionTempsPaul',JSON.stringify(S))}catch(e){} $('#xp').textContent='⭐ '+S.xp+' XP'}
+function fsz(d){S.fs=Math.max(15,Math.min(28,S.fs+d*2));document.documentElement.style.setProperty('--fs',S.fs+'px');save()}
+document.documentElement.style.setProperty('--fs',S.fs+'px');
+function strip(h){const d=document.createElement('div');d.innerHTML=h;return d.textContent.replace(/\s+/g,' ').trim()}
+let voix=null;
+function pickVoice(){const v=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.startsWith('fr'));voix=v.find(x=>/Amelie|Audrey|Thomas|Google/i.test(x.name))||v[0]||null}
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function say(txt){if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(strip(txt).replace(/_+/g,' blanc ').replace(/→/g,' : '));u.lang='fr-FR';u.rate=.9;if(voix)u.voice=voix;speechSynthesis.speak(u)}
+function sayEl(id){say($('#'+id).innerHTML)}
+let actx=null;
+function beep(ok){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.connect(g);g.connect(actx.destination);const t=actx.currentTime;if(ok){o.frequency.setValueAtTime(660,t);o.frequency.setValueAtTime(880,t+.09)}else{o.type='square';o.frequency.setValueAtTime(220,t);o.frequency.setValueAtTime(160,t+.12)}g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.start(t);o.stop(t+.3)}catch(e){}}
+const norm=s=>s.toLowerCase().replace(/[’`]/g,"'").replace(/\s+/g,' ').trim();
+const noAcc=s=>norm(s).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/œ/g,'oe');
+
+/* ================== FICHES ================== */
+const FICHES=[
+{id:'f1',e:'🔵',t:'Le présent – 1er groupe',h:`
+<div class="card" id="f1a"><button class="say" onclick="sayEl('f1a')">🔊</button>
+<h3>Les terminaisons</h3>
+Les verbes du <b>1er groupe</b> se terminent en <b>-er</b> (chanter, oublier…). Sauf <i>aller</i> !<br>
+Au présent, on garde le radical et on ajoute :
+<table class="conj"><tr><th>singulier</th><th>pluriel</th></tr>
+<tr><td>je chant<span class="p">e</span></td><td>nous chant<span class="p">ons</span></td></tr>
+<tr><td>tu chant<span class="p">es</span></td><td>vous chant<span class="p">ez</span></td></tr>
+<tr><td>il chant<span class="p">e</span></td><td>ils chant<span class="p">ent</span></td></tr></table>
+<div class="astuce">💡 <b>Verbes en -ier, -uer, -ouer</b> (oublier, remercier, essuyer…) : le <b>e</b> s’écrit même s’il ne s’entend pas : <i>j’oubli<span class="p">e</span>, je te remerci<span class="p">e</span>, ils oubli<span class="p">ent</span></i>.</div></div>
+<div class="card" id="f1b"><button class="say" onclick="sayEl('f1b')">🔊</button>
+<h3>Les 4 cas spéciaux</h3>
+<b>1. Verbes en -cer</b> : on met une cédille devant <b>-ons</b> pour garder le son [s] → nous commen<span class="t">ç</span>ons.<br>
+<b>2. Verbes en -ger</b> : on garde un <b>e</b> devant <b>-ons</b> pour garder le son [j] → nous man<span class="t">ge</span>ons.<br>
+<b>3. Appeler, jeter</b> : on double la consonne devant un e muet → je rappe<span class="t">ll</span>e, il je<span class="t">tt</span>e… mais nous rappe<span class="t">l</span>ons, nous je<span class="t">t</span>ons.<br>
+<b>4. Verbes en -yer</b> : le y devient <b>i</b> devant un e muet → il netto<span class="t">i</span>e, j’essu<span class="t">i</span>e… mais nous netto<span class="t">y</span>ons.
+<div class="astuce">💡 Pour <i>payer</i>, on accepte les deux : je pa<b>i</b>e ou je pa<b>y</b>e.</div></div>
+<div class="card"><h3>✅ Je vérifie (touche pour voir la réponse)</h3>
+<div class="reveal" onclick="this.classList.toggle('open')">nous (manger) → ?<div class="ans">nous mangeons (on garde le e)</div></div>
+<div class="reveal" onclick="this.classList.toggle('open')">je (rappeler) → ?<div class="ans">je rappelle (deux l devant le e muet)</div></div>
+<div class="reveal" onclick="this.classList.toggle('open')">nous (oublier) → ?<div class="ans">nous oublions (o-u-b-l-i-ons : n’oublie pas le i du radical !)</div></div></div>`},
+{id:'f2',e:'🔷',t:'Le présent – 2e et 3e groupes',h:`
+<div class="card" id="f2a"><button class="say" onclick="sayEl('f2a')">🔊</button>
+<h3>Les terminaisons</h3>
+<b>2e groupe</b> = verbes en -ir qui font <b>-issons</b> avec nous (finir → nous finissons).<br>
+<b>3e groupe</b> = tous les autres (prendre, voir, dire, venir…).
+<table class="conj"><tr><th>singulier</th><th>pluriel</th></tr>
+<tr><td>je fini<span class="p">s</span></td><td>nous finiss<span class="p">ons</span></td></tr>
+<tr><td>tu fini<span class="p">s</span></td><td>vous finiss<span class="p">ez</span></td></tr>
+<tr><td>il fini<span class="p">t</span></td><td>ils finiss<span class="p">ent</span></td></tr></table>
+Règle générale : <b>-s, -s, -t, -ons, -ez, -ent</b>.</div>
+<div class="card" id="f2b"><button class="say" onclick="sayEl('f2b')">🔊</button>
+<h3>Les 3 exceptions à connaître</h3>
+<b>1. Verbes en -dre</b> : le d reste, pas de t → il pren<span class="t">d</span>, elle ven<span class="t">d</span>, tu fend<span class="t">s</span>.<br>
+<span class="piege" style="display:block">⚠️ Sauf les verbes en <b>-indre</b> et <b>-soudre</b> : ils perdent le d → il étein<span class="t">t</span>, je crain<span class="t">s</span>.</span>
+<b>2. Pouvoir, vouloir, valoir</b> : <b>-x, -x, -t</b> → je peu<span class="t">x</span>, tu veu<span class="t">x</span>, elle vau<span class="t">t</span>.<br>
+<b>3. Formes très irrégulières</b> : vous <b>faites</b>, vous <b>dites</b>, vous <b>êtes</b> ; ils <b>font</b>, ils <b>vont</b>, ils <b>sont</b>.</div>
+<div class="card" id="f2c"><button class="say" onclick="sayEl('f2c')">🔊</button>
+<h3>Le radical qui change</h3>
+Beaucoup de verbes du 3e groupe changent de radical :<br>
+venir → je <b>vien</b>s, nous <b>ven</b>ons, ils <b>vienn</b>ent<br>
+prendre → je <b>prend</b>s, nous <b>pren</b>ons, ils <b>prenn</b>ent<br>
+savoir → je <b>sai</b>s, nous <b>sav</b>ons, ils <b>sav</b>ent<br>
+écrire → j’<b>écri</b>s, nous <b>écriv</b>ons<br>
+servir → je <b>ser</b>s, il <b>ser</b>t, nous <b>serv</b>ons
+<div class="piege">⚠️ <b>Je suis</b> peut venir de <b>être</b> (je suis en retard) OU de <b>suivre</b> (je suis ton itinéraire = je le suis derrière). C’est le sens de la phrase qui décide !</div></div>
+<div class="card"><h3>✅ Je vérifie</h3>
+<div class="reveal" onclick="this.classList.toggle('open')">elle (valoir) → ?<div class="ans">elle vaut (valoir fait -x, -x, -t)</div></div>
+<div class="reveal" onclick="this.classList.toggle('open')">il (éteindre) → ?<div class="ans">il éteint (-indre : le d disparaît)</div></div>
+<div class="reveal" onclick="this.classList.toggle('open')">vous (agir) → ?<div class="ans">vous agissez (2e groupe : -iss-)</div></div></div>`},
+{id:'f3',e:'🗓️',t:'À quoi sert le présent ?',h:`
+<div class="card" id="f3a"><button class="say" onclick="sayEl('f3a')">🔊</button>
+<h3>Les 5 emplois du présent</h3>
+<b>1. Présent d’actualité</b> (ou d’énonciation) : ce qui se passe <b>maintenant</b>.<div class="ex">Nous sommes en 5e. En ce moment, il pleut.</div>
+<b>2. Présent d’habitude</b> : ce qui se répète.<div class="ex">Chaque été, nous allons au jardin.</div>
+<b>3. Présent de vérité générale</b> : ce qui est toujours vrai.<div class="ex">L’eau gèle à 0 °C.</div>
+<b>4. Présent de narration</b> : dans un récit au passé, pour rendre l’action plus vivante.<div class="ex">Elle regardait la télévision. Le téléphone sonna. Elle <b>décroche</b>…</div>
+<b>5. Passé proche / futur proche</b> : ce qui vient de se passer ou va se passer.<div class="ex">Je sors à l’instant du collège. Je reviens dans cinq minutes.</div>
+<div class="astuce">💡 Astuce : pose-toi la question « <b>quand</b> ? » → maintenant ? toujours ? souvent ? dans une histoire ? juste avant / juste après ?</div></div>`},
+{id:'f4',e:'🟢',t:'Le futur simple',h:`
+<div class="card" id="f4a"><button class="say" onclick="sayEl('f4a')">🔊</button>
+<h3>La recette du futur</h3>
+<div class="ex" style="font-size:1.1em;text-align:center"><b>INFINITIF</b> (ou radical) + <span class="f">-ai, -as, -a, -ons, -ez, -ont</span></div>
+Les terminaisons sont <b>les mêmes pour TOUS les verbes</b>. Et on entend toujours un <b>r</b> avant !
+<table class="conj"><tr><td>je chanter<span class="f">ai</span></td><td>nous chanter<span class="f">ons</span></td></tr>
+<tr><td>tu finir<span class="f">as</span></td><td>vous finir<span class="f">ez</span></td></tr>
+<tr><td>il prendr<span class="f">a</span></td><td>ils prendr<span class="f">ont</span></td></tr></table>
+<div class="astuce">💡 Verbes en <b>-re</b> : on enlève le <b>e</b> final → prendre → je prendr<span class="f">ai</span>, mettre → elles mettr<span class="f">ont</span>.<br>💡 Truc : ajoute « <b>Demain</b> » au début de la phrase.</div></div>
+<div class="card" id="f4b"><button class="say" onclick="sayEl('f4b')">🔊</button>
+<h3>Les radicaux spéciaux (à apprendre par cœur)</h3>
+<table class="conj">
+<tr><td>être → je <b>ser</b>ai</td><td>avoir → j’<b>aur</b>ai</td></tr>
+<tr><td>aller → j’<b>ir</b>ai</td><td>faire → je <b>fer</b>ai</td></tr>
+<tr><td>venir → je <b>viendr</b>ai</td><td>tenir → je <b>tiendr</b>ai</td></tr>
+<tr><td>voir → je <b>verr</b>ai</td><td>savoir → je <b>saur</b>ai</td></tr>
+<tr><td>pouvoir → je <b>pourr</b>ai</td><td>vouloir → je <b>voudr</b>ai</td></tr>
+<tr><td>devoir → je <b>devr</b>ai</td><td>envoyer → j’<b>enverr</b>ai</td></tr>
+<tr><td>falloir → il <b>faudr</b>a</td><td>recevoir → je <b>recevr</b>ai</td></tr></table>
+<div class="piege">⚠️ <b>Courir</b> et <b>mourir</b> prennent <b>deux r</b> : je cou<span class="t">rr</span>ai, tu mou<span class="t">rr</span>as.<br>⚠️ Verbes en <b>-yer</b> : y → i : broyer → il bro<span class="t">i</span>era, essayer → j’essa<span class="t">i</span>erai.<br>⚠️ Verbes en <b>-er</b> : on garde le e de l’infinitif : je dessin<span class="t">er</span>ai, il cass<span class="t">er</span>a.</div></div>
+<div class="card" id="f4c"><button class="say" onclick="sayEl('f4c')">🔊</button>
+<h3>À quoi sert le futur ?</h3>
+• Dire <b>ce qui se passera plus tard</b> : <i>Un jour, on démolira ces immeubles.</i><br>
+• Donner un <b>ordre</b> (comme l’impératif) : <i>Reproduis la figure</i> → <i>Tu reproduiras la figure.</i></div>
+<div class="card"><h3>✅ Je vérifie</h3>
+<div class="reveal" onclick="this.classList.toggle('open')">elles (mettre) → ?<div class="ans">elles mettront</div></div>
+<div class="reveal" onclick="this.classList.toggle('open')">il (maintenir) → ?<div class="ans">il maintiendra (comme tenir → tiendr-)</div></div>
+<div class="reveal" onclick="this.classList.toggle('open')">ils (vieillir) → ?<div class="ans">ils vieilliront (vieillir + -ont)</div></div></div>`},
+{id:'f5',e:'🟠',t:'Le conditionnel – former',h:`
+<div class="card" id="f5a"><button class="say" onclick="sayEl('f5a')">🔊</button>
+<h3>La recette magique</h3>
+Le conditionnel, c’est un <b>mélange</b> de deux temps que tu connais déjà :
+<div class="ex" style="font-size:1.05em;text-align:center"><span class="f">radical du FUTUR (avec le r)</span> + <span class="i">terminaisons de l’IMPARFAIT</span><br><span class="c">-ais, -ais, -ait, -ions, -iez, -aient</span></div>
+<table class="conj"><tr><th>Futur</th><th>Imparfait</th><th>Conditionnel</th></tr>
+<tr><td>je <span class="f">chanter</span>ai</td><td>je chant<span class="i">ais</span></td><td>je <span class="f">chanter</span><span class="i">ais</span></td></tr>
+<tr><td>tu <span class="f">viendr</span>as</td><td>tu ven<span class="i">ais</span></td><td>tu <span class="f">viendr</span><span class="i">ais</span></td></tr>
+<tr><td>il <span class="f">fer</span>a</td><td>il fais<span class="i">ait</span></td><td>il <span class="f">fer</span><span class="i">ait</span></td></tr>
+<tr><td>nous <span class="f">aur</span>ons</td><td>nous av<span class="i">ions</span></td><td>nous <span class="f">aur</span><span class="i">ions</span></td></tr>
+<tr><td>vous <span class="f">soutiendr</span>ez</td><td>vous souten<span class="i">iez</span></td><td>vous <span class="f">soutiendr</span><span class="i">iez</span></td></tr>
+<tr><td>ils <span class="f">essaier</span>ont</td><td>ils essay<span class="i">aient</span></td><td>ils <span class="f">essaier</span><span class="i">aient</span></td></tr></table>
+<div class="astuce">💡 Méthode en 2 étapes :<br>① Je mets le verbe au <b>futur</b> → je garde le début jusqu’au <b>r</b> (viendr-, aur-, fer-, pourr-…).<br>② J’ajoute la terminaison de l’<b>imparfait</b>.</div>
+<div class="piege">⚠️ Les pièges sont les mêmes qu’au futur : <b>courir, mourir → 2 r</b> (nous courrions), <b>-yer → i</b> (j’essaierais), radicaux spéciaux (il irait, elle saurait, il faudrait, elle verrait…).</div></div>
+<div class="card"><h3>✅ Je vérifie</h3>
+<div class="reveal" onclick="this.classList.toggle('open')">nous (libérer) → ?<div class="ans">nous libérerions (futur : libérer- + imparfait : -ions)</div></div>
+<div class="reveal" onclick="this.classList.toggle('open')">elles (avoir) → ?<div class="ans">elles auraient (aur- + -aient)</div></div>
+<div class="reveal" onclick="this.classList.toggle('open')">tu (sourire) → ?<div class="ans">tu sourirais (avec un s à la fin ! « tu souriras », c’est le futur)</div></div></div>`},
+{id:'f6',e:'🎭',t:'Le conditionnel – ses 3 pouvoirs',h:`
+<div class="card" id="f6a"><button class="say" onclick="sayEl('f6a')">🔊</button>
+<h3>Un fait qui POURRAIT avoir lieu</h3>
+Le conditionnel parle de choses <b>pas sûres</b> ou <b>pas réelles</b>. Il a 3 « pouvoirs » :
+<h2>🔍 1. L’information incertaine</h2>
+Une info <b>pas vérifiée</b> (souvent dans les journaux, les rumeurs).<div class="ex">Le président <span class="c">serait</span> souffrant. (on n’en est pas sûr)</div>
+Indices : <i>selon…, d’après…, une dépêche annonce…, un témoin dit…</i>
+<h2>🚀 2. L’imaginaire, le jeu</h2>
+On invente, on rêve, on joue.<div class="ex">On <span class="c">serait</span> des pirates et tu <span class="c">serais</span> le capitaine !</div>
+Indices : <i>on dirait que…, si j’étais…, imagine…</i>
+<h2>🎩 3. La politesse</h2>
+On demande quelque chose <b>gentiment</b>, ou on donne un conseil en douceur.<div class="ex"><span class="c">Pourriez</span>-vous m’accorder un instant ? Je <span class="c">voudrais</span> un verre d’eau.</div>
+Indices : une <b>question</b> ou une <b>demande</b>, « s’il vous plaît », « la gentillesse de… »</div>
+<div class="card"><h3>✅ Je vérifie</h3>
+<div class="reveal" onclick="this.classList.toggle('open')">« Me tiendriez-vous la porte, s’il vous plaît ? »<div class="ans">Politesse 🎩</div></div>
+<div class="reveal" onclick="this.classList.toggle('open')">« Le ministre aurait refusé une augmentation. »<div class="ans">Information incertaine 🔍</div></div>
+<div class="reveal" onclick="this.classList.toggle('open')">« Nous prendrions notre fusée et irions chez les Martiens. »<div class="ans">Imaginaire 🚀</div></div></div>`},
+{id:'f7',e:'👯',t:'⚠️ Les jumeaux : futur, conditionnel, imparfait',h:`
+<div class="card" id="f7a"><button class="say" onclick="sayEl('f7a')">🔊</button>
+<h3>Ils se ressemblent… mais ce ne sont pas les mêmes !</h3>
+<div class="legend"><span style="background:var(--imp)">Imparfait</span><span style="background:var(--fut)">Futur</span><span style="background:var(--cond)">Conditionnel</span></div>
+<table class="conj"><tr><th>Imparfait</th><th>Futur</th><th>Conditionnel</th></tr>
+<tr><td>il ven<span class="i">ait</span></td><td>il viend<span class="f">ra</span></td><td>il viend<span class="c">rait</span></td></tr>
+<tr><td>nous av<span class="i">ions</span></td><td>nous au<span class="f">rons</span></td><td>nous au<span class="c">rions</span></td></tr>
+<tr><td>il oblige<span class="i">ait</span></td><td>il oblige<span class="f">ra</span></td><td>il oblige<span class="c">rait</span></td></tr>
+<tr><td>je parl<span class="i">ais</span></td><td>je parle<span class="f">rai</span></td><td>je parle<span class="c">rais</span></td></tr></table>
+<h2>🕵️ Le test du détective</h2>
+<b>Indice 1 – le R</b> : le futur et le conditionnel ont un <b>r</b> juste avant la terminaison. L’imparfait, non : <i>il venait</i> (pas de r) / <i>il viendrait</i> (r).<br><br>
+<b>Indice 2 – la fin</b> : futur = <b>-rai</b>, conditionnel = <b>-rais</b>. À l’oral c’est presque pareil ! Alors…<br><br>
+<b>Indice 3 – le test du « nous »</b> 🔑 : remplace par <b>nous</b>.
+<div class="ex">je parlerai → nous parler<b>ons</b> → c’est le <span class="f">FUTUR</span><br>je parlerais → nous parler<b>ions</b> → c’est le <span class="c">CONDITIONNEL</span></div>
+<div class="piege">⚠️ Piège du r : <i>il courait</i> a un r… mais c’est le r de courir ! Mets au futur : <i>il courra</i>. Le conditionnel a donc deux r : <i>il cou<b>rr</b>ait</i>. Un seul r → imparfait.</div>
+<div class="astuce">💡 Dans un texte, entoure seulement les verbes avec <b>r + ais/ait/ions/iez/aient</b>. Les noms (« conversation ») et les participes (« manqué ») ne sont pas des verbes conjugués.</div></div>`}
+];
+
+/* ================== BANQUES DE QUESTIONS ================== */
+// type c = choix ; type i = à écrire
+const G1=[ // terminaisons au présent
+["Je te remerci___ du fond du cœur.",["e","es","ent"],"e","Remercier est du 1er groupe : avec « je », c’est -e. Le e ne s’entend pas mais il s’écrit !"],
+["Tu aim___ ce dessert.",["es","e","ent"],"es","1er groupe, avec « tu » → -es."],
+["Elle t’envoi___ sa réponse.",["e","es","t"],"e","Envoyer : 1er groupe en -yer, le y devient i → elle envoie."],
+["J’essui___ les verres.",["e","es","s"],"e","Essuyer : 1er groupe, y → i devant e muet → j’essuie."],
+["Elle reçoi___ une lettre.",["t","s","d"],"t","Recevoir : 3e groupe → -s, -s, -t. Avec « elle », c’est -t."],
+["Je crain___ l’orage.",["s","t","d"],"s","Craindre est en -indre : il perd son d → je crains."],
+["Tu fend___ le bois.",["s","ds","t"],"s","Fendre est en -dre : le d reste dans le radical (fend-), on ajoute -s → tu fends."],
+["Il étein___ la lumière.",["t","d","s"],"t","Éteindre est en -indre : le d disparaît, on met -t → il éteint."],
+["Tu men___ !",["s","t","x"],"s","Mentir, 3e groupe, avec « tu » → -s : tu mens."],
+["On fini___ le travail.",["t","s","e"],"t","Finir, 2e groupe. « On » = il → -t : on finit."],
+["Il pren___ le bus.",["d","t","s"],"d","Prendre est en -dre : le d reste et on n’ajoute pas de t → il prend."],
+["Elle ven___ sa maison.",["d","t","s"],"d","Vendre en -dre → elle vend (pas de t)."],
+["Je peu___ venir.",["x","s","t"],"x","Pouvoir, vouloir, valoir font -x, -x, -t → je peux."],
+["Tu veu___ jouer ?",["x","s","t"],"x","Vouloir : tu veux (avec un x)."],
+["Il vau___ mieux partir.",["t","x","d"],"t","Valoir : je vaux, tu vaux, il vaut."],
+["Nous man___ une pomme.",["geons","gons","gont"],"geons","Verbes en -ger : on garde le e devant -ons pour faire le son [j] → nous mangeons."],
+["Nous commen___ le match.",["çons","cons","ceons"],"çons","Verbes en -cer : cédille devant -ons pour garder le son [s] → nous commençons."],
+["Je rappe___ ma sœur.",["lle","le","l"],"lle","Appeler/rappeler : on double le l devant un e muet → je rappelle."],
+["Nous rappe___ demain.",["lons","llons","lent"],"lons","Avec « nous », pas de e muet → un seul l : nous rappelons."],
+["Il je___ le ballon.",["tte","te","t"],"tte","Jeter : on double le t devant un e muet → il jette."],
+["Il netto___ sa chambre.",["ie","ye","it"],"ie","Verbes en -yer : y → i devant e muet → il nettoie."],
+["Vous fai___ vos devoirs.",["tes","sez","ssez"],"tes","Forme irrégulière à connaître : vous faites."],
+["Vous di___ la vérité.",["tes","sez","ssez"],"tes","Forme irrégulière : vous dites."],
+["Vous agi___ vite.",["ssez","ez","tes"],"ssez","Agir est du 2e groupe (nous agissons) → vous agissez."],
+["Le loup cour___ dans la forêt.",["t","rt","s"],"t","Courir : je cours, tu cours, il court."],
+["Le fou ne croi___ pas le sage.",["t","s","e"],"t","Croire : je crois, tu crois, il croit."]
+].map(x=>({k:'c',tag:'Présent',col:'--pres',q:x[0],o:x[1],a:x[2],w:x[3]}));
+
+const I=(tag,v,pro,a,w)=>({k:'i',tag,col:tag==='Présent'?'--pres':tag==='Futur'?'--fut':'--cond',v,pro,a:[].concat(a),w});
+const G2=[
+I('Présent','écrire','tu','écris',"Écrire : j’écris, tu écris, il écrit (radical écri- au singulier)."),
+I('Présent','savoir','ils','savent',"Savoir change de radical : je sais… mais ils savent."),
+I('Présent','servir','on','sert',"Servir : je sers, tu sers, il/on sert (le v disparaît au singulier)."),
+I('Présent','valoir','elle','vaut',"Valoir fait -x, -x, -t : elle vaut."),
+I('Présent','agir','vous','agissez',"Agir est du 2e groupe : vous agissez (-iss-)."),
+I('Présent','aller','je','vais',"Aller est un verbe irrégulier : je vais, tu vas, il va."),
+I('Présent','faire','vous','faites',"Exception à retenir : vous faites."),
+I('Présent','prendre','ils','prennent',"Prendre : ils prennent (deux n)."),
+I('Présent','payer','nous','payons',"Avec « nous », pas de e muet : le y reste → nous payons."),
+I('Présent','rappeler','je','rappelle',"Devant un e muet, on double le l : je rappelle."),
+I('Présent','commencer','nous','commençons',"Cédille devant -ons : nous commençons."),
+I('Présent','oublier','nous','oublions',"Radical oubli- + -ons → nous oublions (n’oublie pas le i !)."),
+I('Présent','surgir','le malheur','surgit',"Surgir, 2e groupe, 3e personne du singulier → -t."),
+I('Futur','dessiner','je','dessinerai',"Infinitif dessiner + -ai → je dessinerai."),
+I('Futur','refaire','tu','referas',"Faire a le radical fer- au futur → tu referas."),
+I('Futur','offrir','il','offrira',"Infinitif offrir + -a → il offrira."),
+I('Futur','mettre','elles','mettront',"Mettre : on enlève le e final → mettr- + -ont → elles mettront."),
+I('Futur','être','il','sera',"Être a le radical ser- au futur → il sera."),
+I('Futur','revenir','nous','reviendrons',"Venir/revenir → radical viendr- → nous reviendrons."),
+I('Futur','devoir','vous','devrez',"Devoir → radical devr- → vous devrez."),
+I('Futur','broyer','on','broiera',"Verbe en -yer : y → i → on broiera."),
+I('Futur','vieillir','ils','vieilliront',"Infinitif vieillir + -ont → ils vieilliront."),
+I('Futur','courir','je','courrai',"Courir prend deux r au futur → je courrai."),
+I('Futur','mourir','tu','mourras',"Mourir prend deux r au futur → tu mourras."),
+I('Futur','vivre','il','vivra',"Vivre : on enlève le e → vivr- + -a → il vivra."),
+I('Futur','maintenir','il','maintiendra',"Comme tenir → tiendr- → il maintiendra."),
+I('Futur','voir','on','verra',"Voir → radical verr- → on verra."),
+I('Futur','envoyer',"j'",'enverrai',"Envoyer a un radical spécial : j’enverrai."),
+I('Futur','calculer','tu','calculeras',"Calculer + -as → tu calculeras."),
+I('Futur','construire','vous','construirez',"Construire : on enlève le e → construir- + -ez."),
+I('Conditionnel','essayer','elles',['essaieraient','essayeraient'],"Futur essaier- + imparfait -aient → elles essaieraient (essayeraient est aussi accepté)."),
+I('Conditionnel','avoir','ils','auraient',"Futur aur- + imparfait -aient → ils auraient. (« avaient » = imparfait, pas de r !)"),
+I('Conditionnel','libérer','nous','libérerions',"Futur libérer- + -ions → nous libérerions."),
+I('Conditionnel','pouvoir','ils','pourraient',"Futur pourr- (2 r) + -aient → ils pourraient."),
+I('Conditionnel','obliger','elle','obligerait',"Futur obliger- + -ait → elle obligerait. (« obligeait » = imparfait)"),
+I('Conditionnel','suffire','il','suffirait',"Futur suffir- + -ait → il suffirait."),
+I('Conditionnel','sourire','tu','sourirais',"Futur sourir- + -ais → tu sourirais (avec -ais, pas -as !)."),
+I('Conditionnel','soutenir','vous','soutiendriez',"Futur soutiendr- + -iez → vous soutiendriez."),
+I('Conditionnel','attendre','vous','attendriez',"Futur attendr- + -iez → vous attendriez."),
+I('Conditionnel','faire','ils','feraient',"Futur fer- + -aient → ils feraient."),
+I('Conditionnel','savoir','elle','saurait',"Futur saur- + -ait → elle saurait."),
+I('Conditionnel','vouloir','je','voudrais',"Futur voudr- + -ais → je voudrais."),
+I('Conditionnel','boire','ils','boiraient',"Futur boir- + -aient → ils boiraient."),
+I('Conditionnel','être','je','serais',"Futur ser- + -ais → je serais."),
+I('Conditionnel','venir','tu','viendrais',"Futur viendr- + -ais → tu viendrais."),
+I('Conditionnel','aller','nous','irions',"Futur ir- + -ions → nous irions."),
+I('Conditionnel','rejoindre','elles','rejoindraient',"Futur rejoindr- + -aient → elles rejoindraient."),
+I('Conditionnel','mourir','je','mourrais',"Mourir garde ses deux r : je mourrais."),
+I('Conditionnel','connaître','je','connaîtrais',"Futur connaîtr- + -ais → je connaîtrais (garde l’accent î)."),
+I('Conditionnel','accomplir','elle','accomplirait',"Futur accomplir- + -ait → elle accomplirait.")
+];
+
+const D=(f,a,w)=>({k:'c',tag:'Détective',col:'--gold',q:`« ${f} »<br><span class="sub" style="font-size:.8em">À quel temps est ce verbe ?</span>`,o:['Présent','Imparfait','Futur','Conditionnel'],a,w,fixed:true});
+const G3=[
+D('tu viendrais','Conditionnel',"viendr (r du futur) + ais (imparfait) = conditionnel."),
+D('elle venait','Imparfait',"Pas de r avant -ait : c’est l’imparfait (radical ven-)."),
+D('nous aurions','Conditionnel',"aur + ions → conditionnel. Avec le test du r : au-r-ions."),
+D('nous avions','Imparfait',"av + ions, pas de r → imparfait."),
+D('nous avons','Présent',"Nous avons = présent de avoir."),
+D('il ferait','Conditionnel',"fer (radical du futur de faire) + ait → conditionnel."),
+D('il faisait','Imparfait',"fais + ait, pas de r → imparfait."),
+D('il fait','Présent',"Il fait = présent de faire."),
+D('je parlerai','Futur',"Test du nous : nous parlerons → futur."),
+D('je parlerais','Conditionnel',"Test du nous : nous parlerions → conditionnel."),
+D('je me tairai','Futur',"Terminaison -rai sans s → futur (nous nous tairons)."),
+D('il voudrait','Conditionnel',"voudr + ait → conditionnel."),
+D('je le connais','Présent',"Je connais = présent (pas de r avant -ais : connai-s)."),
+D('rien ne saurait','Conditionnel',"saur + ait → conditionnel de savoir."),
+D('la pluie obligeait','Imparfait',"oblige + ait, pas de r → imparfait."),
+D('la pluie obligerait','Conditionnel',"obliger + ait → conditionnel."),
+D('tu souriras','Futur',"-as : c’est le futur (tu chanteras)."),
+D('tu sourirais','Conditionnel',"-ais après le r : conditionnel."),
+D('ils auront','Futur',"aur + ont → futur."),
+D('ils auraient','Conditionnel',"aur + aient → conditionnel."),
+D('ils avaient','Imparfait',"av + aient → imparfait."),
+D('elle accomplissait','Imparfait',"accompliss + ait, sans r → imparfait."),
+D('elle accomplira','Futur',"accomplir + a → futur."),
+D('il courait','Imparfait',"Piège ! Le r appartient à courir. Au futur : il courra ; au conditionnel : il courrait (2 r). Un seul r → imparfait."),
+D('il courrait','Conditionnel',"Deux r : courr (futur) + ait → conditionnel."),
+D('il courra','Futur',"courr + a → futur."),
+D('je garderai','Futur',"Test du nous : nous garderons → futur."),
+D('nous serions','Conditionnel',"ser + ions → conditionnel."),
+D('vous soutiendrez','Futur',"soutiendr + ez → futur."),
+D('vous souteniez','Imparfait',"souten + iez, sans r → imparfait."),
+D('il risquerait','Conditionnel',"risquer + ait → conditionnel."),
+D('ils semblaient','Imparfait',"sembl + aient → imparfait (pas de r)."),
+D('ils sembleraient','Conditionnel',"sembler + aient → conditionnel.")
+];
+
+const V=(q,a,w)=>({k:'c',tag:'Valeur',col:'--cond',q:`« ${q} »`,o:['🔍 Information incertaine','🚀 Imaginaire, jeu','🎩 Politesse'],a,w,fixed:true});
+const INC='🔍 Information incertaine',IMA='🚀 Imaginaire, jeu',POL='🎩 Politesse';
+const G4=[
+V("Une dépêche nous annonce que le président serait souffrant.",INC,"« Une dépêche annonce… » : c’est une nouvelle pas encore vérifiée."),
+V("Auriez-vous la gentillesse de parler moins fort ?",POL,"Une demande + « la gentillesse de » → politesse."),
+V("Peut-être devriez-vous accepter son aide.",POL,"C’est un conseil donné en douceur → politesse."),
+V("Tu gagnerais le tournoi et je t’accorderais une danse.",IMA,"On imagine une situation de rêve → imaginaire."),
+V("Ce groupe légendaire préparerait un nouvel album.",INC,"C’est une rumeur, pas encore confirmée → information incertaine."),
+V("Nous prendrions notre fusée et nous irions chez les Martiens.",IMA,"Voyage chez les Martiens : c’est inventé → imaginaire."),
+V("Le ministre aurait refusé une augmentation du prix du lait.",INC,"Info de journal pas confirmée → information incertaine."),
+V("Me tiendriez-vous la porte, s’il vous plaît ?",POL,"Demande + « s’il vous plaît » → politesse."),
+V("On dirait que tu serais chef de la police de la terre entière.",IMA,"« On dirait que… » : c’est un jeu → imaginaire."),
+V("Je voudrais un chocolat chaud, s’il vous plaît.",POL,"« Je voudrais » est plus poli que « je veux » → politesse."),
+V("D’après la radio, l’incendie aurait détruit trois maisons.",INC,"« D’après la radio… » : on rapporte une info pas vérifiée."),
+V("On serait des pirates et tu serais le capitaine !",IMA,"Un jeu d’enfants → imaginaire."),
+V("Pourrais-tu me prêter ta gomme ?",POL,"Demande gentille → politesse."),
+V("Selon un témoin, le voleur porterait un bonnet rouge.",INC,"« Selon un témoin » : ce n’est pas sûr → information incertaine."),
+V("Si j’étais invisible, je traverserais les murs.",IMA,"« Si j’étais… » : on rêve → imaginaire."),
+V("Ils joueraient des dizaines de matches de basket sans moi.",IMA,"Le narrateur imagine ce que feront les autres pendant son absence → imaginaire.")
+];
+
+const N=(q,o,a,w)=>({k:'c',tag:'Infinitif',col:'--pres',q:`« ${q} »<br><span class="sub" style="font-size:.8em">Quel est l’infinitif du verbe en gras ?</span>`,o,a,w});
+const G5=[
+N("Je <b>pars</b> tôt demain.",["partir","parer","paraître"],"partir","Je pars → je vais partir."),
+N("Je <b>pare</b> au plus pressé.",["parer","partir","parler"],"parer","Je pare = forme de parer (1er groupe : je pare, tu pares)."),
+N("Je <b>suis</b> en retard.",["être","suivre","savoir"],"être","Je suis en retard = j’ai du retard → être."),
+N("Je <b>suis</b> ton itinéraire.",["suivre","être","servir"],"suivre","Je suis ton itinéraire = je le suis derrière toi → suivre."),
+N("Ils <b>disent</b> la vérité.",["dire","disputer","devoir"],"dire","Ils disent → dire."),
+N("Ils se <b>souviennent</b> de tout.",["se souvenir","se soutenir","souvenir"],"se souvenir","Verbe pronominal : se souvenir (comme venir : ils viennent)."),
+N("Tu <b>reprends</b> du gâteau.",["reprendre","reprendrir","reprenir"],"reprendre","Comme prendre → reprendre."),
+N("Elle <b>combat</b> le dragon.",["combattre","combatre","combatir"],"combattre","Combattre (avec deux t), comme battre."),
+N("Vous <b>défaites</b> le nœud.",["défaire","défaiter","défaitir"],"défaire","Comme faire : vous faites → vous défaites."),
+N("Il <b>rougit</b> de honte.",["rougir","rouger","rougire"],"rougir","2e groupe : nous rougissons → rougir."),
+N("Elle <b>vaut</b> cher.",["valoir","vouloir","valer"],"valoir","Valoir : elle vaut."),
+N("On <b>sert</b> le repas.",["servir","serrer","sertir"],"servir","Servir : je sers, il sert."),
+N("Nous <b>irons</b> à la mer.",["aller","irer","irir"],"aller","Ir- est le radical du futur d’aller."),
+N("Il <b>faudrait</b> partir.",["falloir","faire","faillir"],"falloir","Faudr- est le radical de falloir (il faut)."),
+N("Elle <b>saurait</b> répondre.",["savoir","saurer","sortir"],"savoir","Saur- est le radical de savoir au futur et au conditionnel."),
+N("Vous <b>verrez</b> bien.",["voir","verrer","venir"],"voir","Verr- est le radical de voir."),
+N("Ils <b>sont</b> au collège.",["être","sonner","savoir"],"être","Ils sont → être."),
+N("Le désir leur en <b>venait</b>.",["venir","vendre","valoir"],"venir","Il venait = imparfait de venir.")
+];
+
+const E=(q,a,w)=>({k:'c',tag:'Emploi',col:'--pres',q:`« ${q} »<br><span class="sub" style="font-size:.8em">Quel est l’emploi du présent ?</span>`,o:['Actualité','Habitude','Vérité générale','Narration','Passé ou futur proche'],a,w,fixed:true});
+const G6=[
+E("Chaque été, nous <b>allons</b> au jardin.","Habitude","« Chaque été » : ça se répète → habitude."),
+E("Nous <b>sommes</b> en 5e.","Actualité","C’est vrai en ce moment → actualité."),
+E("L’eau <b>gèle</b> à 0 °C.","Vérité générale","C’est toujours vrai → vérité générale."),
+E("Elle regardait la télévision. Le téléphone sonna. Elle <b>décroche</b>.","Narration","Un récit au passé où l’on passe au présent pour rendre l’action vivante → narration."),
+E("Je <b>reviens</b> dans cinq minutes.","Passé ou futur proche","« Dans cinq minutes » : l’action va bientôt arriver → futur proche."),
+E("Je <b>sors</b> à l’instant du collège.","Passé ou futur proche","« À l’instant » : ça vient de se passer → passé proche."),
+E("Tous les matins, je <b>prends</b> le bus.","Habitude","« Tous les matins » → habitude."),
+E("La Terre <b>tourne</b> autour du Soleil.","Vérité générale","Toujours vrai → vérité générale."),
+E("En ce moment, il <b>pleut</b>.","Actualité","« En ce moment » → actualité."),
+E("Le chevalier marchait dans la nuit. Soudain, un dragon <b>surgit</b> !","Narration","Dans un récit au passé → présent de narration."),
+E("Les chats <b>sont</b> des mammifères.","Vérité générale","C’est toujours vrai → vérité générale."),
+E("Le samedi, je <b>joue</b> au foot.","Habitude","« Le samedi » = tous les samedis → habitude.")
+];
+
+const GAMES=[
+{id:'g1',e:'🎯',t:'Terminaisons express',d:'Choisis la bonne fin du verbe au présent.',bank:G1,n:10,fiche:'f1'},
+{id:'g2',e:'✍️',t:'Le Conjugueur',d:'Écris le verbe au bon temps (présent, futur, conditionnel).',bank:G2,n:10,fiche:'f5'},
+{id:'g3',e:'🕵️',t:'Détective des temps',d:'Imparfait, futur ou conditionnel ? Démasque les jumeaux !',bank:G3,n:12,fiche:'f7'},
+{id:'g4',e:'🎭',t:'Les 3 pouvoirs',d:'Incertain, imaginaire ou politesse ?',bank:G4,n:10,fiche:'f6'},
+{id:'g5',e:'🔑',t:'Infinitif mystère',d:'Retrouve l’infinitif du verbe.',bank:G5,n:10,fiche:'f2'},
+{id:'g6',e:'🗓️',t:'Le bon emploi',d:'À quoi sert le présent dans la phrase ?',bank:G6,n:8,fiche:'f3'}
+];
+
+/* ================== ÉCRANS ================== */
+function go(v,arg){speechSynthesis&&speechSynthesis.cancel();window.scrollTo(0,0);
+  if(v==='home')home();else if(v==='fiche')fiche(arg);else if(v==='game')startGame(arg);else if(v==='boss')startBoss();}
+function home(){
+  $('#ttl').textContent='Mission Temps';
+  const tot=GAMES.length*3,got=GAMES.reduce((s,g)=>s+(S.stars[g.id]||0),0);
+  $('#app').innerHTML=`<div class="hero"><div class="big">⏳</div><h1>Mission Temps</h1>
+  <div class="sub">Présent · Futur · Conditionnel</div></div>
+  <div class="card"><b>Ta progression :</b> ${got} / ${tot} ⭐
+  <div class="bar" style="margin-top:6px"><i style="width:${Math.round(got/tot*100)}%"></i></div>
+  <div class="sub" style="font-size:.8em;margin-top:6px">Conseil : lis d’abord la fiche 📘, puis joue au jeu qui va avec 🎮.</div></div>
+  <h2>📘 Les fiches</h2><div class="grid">${FICHES.map(f=>`<button class="tile" onclick="go('fiche','${f.id}')"><span class="e">${f.e}</span><b>${f.t}</b><small>${S.fiches[f.id]?'✅ Lue':'À lire'}</small></button>`).join('')}</div>
+  <h2>🎮 Les jeux</h2><div class="grid">${GAMES.map(g=>`<button class="tile" onclick="go('game','${g.id}')"><span class="e">${g.e}</span><b>${g.t}</b><small>${g.d}</small><div class="st">${'★'.repeat(S.stars[g.id]||0)}${'☆'.repeat(3-(S.stars[g.id]||0))}</div></button>`).join('')}
+  <button class="tile boss" onclick="go('boss')"><span class="e">⌛👹</span><b>BOSS : le Maître du Temps</b><small>15 questions de tous les jeux, 3 vies. Bats-le pour gagner ton diplôme !${S.boss?' 🏆 Déjà battu !':''}</small></button></div>`;
+}
+function fiche(id){const i=FICHES.findIndex(f=>f.id===id),f=FICHES[i];
+  $('#ttl').textContent=f.t;S.fiches[id]=1;save();
+  const g=GAMES.find(g=>g.fiche===id);
+  $('#app').innerHTML=`<h1>${f.e} ${f.t}</h1>${f.h}
+  <div class="center">${g?`<button class="btn go" onclick="go('game','${g.id}')">🎮 Je m’entraîne : ${g.t}</button>`:''}
+  ${i<FICHES.length-1?`<button class="btn alt" onclick="go('fiche','${FICHES[i+1].id}')">Fiche suivante ➜</button>`:''}</div>`;
+}
+
+/* ================== MOTEUR DE JEU ================== */
+let R=null;
+function startGame(id){const g=GAMES.find(x=>x.id===id);
+  R={mode:'game',g,queue:shuffle(g.bank).slice(0,g.n),total:g.n,first:0,done:0,seen:new Set()};
+  $('#ttl').textContent=g.t;ask();}
+function startBoss(){
+  const pick=(b,n)=>shuffle(b).slice(0,n);
+  const q=shuffle([...pick(G1,2),...pick(G2,4),...pick(G3,4),...pick(G4,2),...pick(G5,2),...pick(G6,1)]);
+  R={mode:'boss',queue:q,total:q.length,first:0,done:0,hearts:3,hp:q.length,seen:new Set()};
+  $('#ttl').textContent='BOSS';ask();}
+function ask(){
+  if(!R.queue.length)return finish();
+  const q=R.queue[0];R.cur=q;R.answered=false;
+  const retry=R.seen.has(q);
+  let head='';
+  if(R.mode==='boss'){head=`<div class="bossface" id="bf">⌛👹</div><div class="bosshp"><i style="width:${R.hp/R.total*100}%"></i></div>
+   <div class="hud"><span class="hearts">${'❤️'.repeat(R.hearts)}${'🖤'.repeat(3-R.hearts)}</span><span>Boss : ${R.hp} PV</span></div>`;}
+  else head=`<div class="hud"><span>Question ${Math.min(R.done+1,R.total)} / ${R.total}${retry?' · 🔁 on réessaie':''}</span><span>✅ ${R.first}</span></div><div class="bar" style="margin-bottom:12px"><i style="width:${R.done/R.total*100}%"></i></div>`;
+  let body;
+  if(q.k==='c'){
+    const opts=q.fixed?q.o:shuffle(q.o);
+    body=`<div class="q" id="qq">${q.q}</div><div class="opts">${opts.map(o=>`<button class="opt" onclick="choose(this)" data-v="${o.replace(/"/g,'&quot;')}">${o}</button>`).join('')}</div>`;
+  }else{
+    const pro=q.pro;
+    body=`<div class="q" id="qq">Conjugue <b>${q.v}</b> au <span style="color:var(${q.col})">${q.tag.toLowerCase()}</span> :<br>${pro}${pro.endsWith("'")?'':' '}<b>…</b></div>
+    <input class="inp" id="inp" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="écris seulement le verbe" onkeydown="if(event.key==='Enter')check()">
+    <div class="keys">${['é','è','ê','à','â','ç','î','ï','ô','û'].map(k=>`<button onclick="addk('${k}')">${k}</button>`).join('')}</div>
+    <button class="btn go" onclick="check()">Valider ✔</button>`;
+  }
+  $('#app').innerHTML=`${head}<div class="qbox" id="qb"><span class="tag" style="background:var(${q.col})">${q.tag}</span><button class="say" onclick="sayEl('qq')">🔊</button>${body}<div class="fb" id="fb"></div></div>`;
+  if(q.k==='i'){const el=$('#inp');setTimeout(()=>el.focus(),50)}
+}
+function addk(k){const el=$('#inp');const p=el.selectionStart??el.value.length;el.value=el.value.slice(0,p)+k+el.value.slice(p);el.focus();el.setSelectionRange(p+1,p+1)}
+function choose(b){if(R.answered)return;R.answered=true;const q=R.cur,ok=b.dataset.v===q.a;
+  document.querySelectorAll('.opt').forEach(o=>{o.disabled=true;if(o.dataset.v===q.a)o.classList.add('ok')});
+  if(!ok)b.classList.add('ko');result(ok);}
+function check(){if(R.answered)return;const q=R.cur,v=norm($('#inp').value);if(!v)return;
+  const ok=q.a.some(a=>norm(a)===v);
+  if(!ok&&q.a.some(a=>noAcc(a)===noAcc(v))&&!R.cur._acc){R.cur._acc=1;const fb=$('#fb');fb.className='fb mid';fb.innerHTML='<b class="h">🤏 Presque !</b>Vérifie les <b>accents</b> (ou la cédille) et valide à nouveau.';return}
+  R.answered=true;$('#inp').disabled=true;result(ok);}
+function result(ok){const q=R.cur,fb=$('#fb');beep(ok);
+  const sol=q.k==='i'?`<br>Réponse : <b>${q.pro}${q.pro.endsWith("'")?'':' '}${q.a[0]}</b>`:'';
+  const first=!R.seen.has(q);
+  if(ok){fb.className='fb ok';fb.innerHTML=`<b class="h">${['Bravo !','Excellent !','Super, Paul !','Parfait !','Bien vu !'][Math.floor(Math.random()*5)]} 🎉</b>${q.w}`;
+    if(first){R.first++;S.xp+=R.mode==='boss'?15:10}else S.xp+=3;
+    R.done++;R.queue.shift();
+    if(R.mode==='boss'){R.hp--;const bf=$('#bf');bf&&bf.classList.add('shake')}
+  }else{fb.className='fb ko';fb.innerHTML=`<b class="h">Pas tout à fait… 💡</b>${q.w}${sol}`;
+    R.queue.shift();
+    if(R.mode==='boss')R.hearts--;
+    R.seen.add(q);delete q._acc;R.queue.splice(Math.min(3,R.queue.length),0,q);
+    $('#qb').classList.add('shake');
+  }
+  save();
+  fb.innerHTML+=`<div style="margin-top:10px"><button class="btn" onclick="say(document.getElementById('fb').innerHTML)">🔊</button><button class="btn go" id="nx" onclick="next()">Suivant ➜</button></div>`;
+  $('#nx').focus();
+}
+function next(){if(R.mode==='boss'&&R.hearts<=0)return lose();ask()}
+function finish(){
+  if(R.mode==='boss'){S.boss=true;S.xp+=50;save();return diploma()}
+  const p=R.first/R.total,st=p>=.9?3:p>=.7?2:p>=.5?1:0;
+  S.stars[R.g.id]=Math.max(S.stars[R.g.id]||0,st);S.xp+=st*5;save();
+  $('#app').innerHTML=`<div class="center card pop"><div style="font-size:3em">${st===3?'🏆':st===2?'🥈':st===1?'👍':'💪'}</div>
+  <h1>${st===3?'Champion !':st>=1?'Bien joué !':'Continue, tu progresses !'}</h1>
+  <p>Du premier coup : <b>${R.first} / ${R.total}</b></p><div style="font-size:2em;color:var(--gold)">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div>
+  <p class="sub">Les questions ratées sont revenues jusqu’à ce que tu les réussisses. C’est comme ça qu’on apprend !</p>
+  <button class="btn go" onclick="go('game','${R.g.id}')">🔁 Rejouer</button><button class="btn alt" onclick="go('fiche','${R.g.fiche}')">📘 Relire la fiche</button><button class="btn alt" onclick="go('home')">🏠 Accueil</button></div>`;
+}
+function lose(){$('#app').innerHTML=`<div class="center card"><div style="font-size:3em">⌛👹</div><h1>Le Maître du Temps a gagné… cette fois !</h1>
+  <p>Tu lui as fait perdre <b>${R.total-R.hp}</b> PV sur ${R.total}. Relis la fiche des jumeaux 👯 et reviens le battre !</p>
+  <button class="btn go" onclick="go('boss')">⚔️ Revanche</button><button class="btn alt" onclick="go('fiche','f7')">👯 Fiche des jumeaux</button></div>`}
+function diploma(){const d=new Date().toLocaleDateString('fr-FR');
+  $('#app').innerHTML=`<div class="diplome pop"><div style="font-size:3em">🏆</div><h1>Diplôme de Maître du Temps</h1>
+  <p>Décerné à</p><h1 style="font-size:2em">Paul</h1>
+  <p>pour avoir vaincu le Maître du Temps et maîtrisé<br><b>le présent, le futur et le conditionnel</b>.</p>
+  <p>⭐ ${S.xp} XP · le ${d}</p></div>
+  <div class="center"><button class="btn alt" onclick="go('home')">🏠 Accueil</button></div>`}
+save();home();
+</script>
+</body>
+</html>
